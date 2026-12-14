@@ -5,20 +5,4 @@ Elisa Vargas de Souza - 231012540
 </div>
 
 ---
-$\textcolor{red}{\text{breve motivação ou apresentação para o estudo de métodos numéricos}}$
-<br><br>
-## Topologia do Repositório
-
-$\textcolor{red}{\text{Demonstração/Explicação do particionamento dos diretórios e arquivos
-gerais do repositório.}}$ 
-$\textcolor{red}{\text{Assim como breve explicação do programa que existe em cada diretório.}}$
-$\textcolor{red}{\text{(Como o feito no exemplo das diretrizes)}}$
-<br><br>
-## Bibliografia Geral
-
-$\textcolor{red}{\text{Levantamento das referências literárias, artigos e documentações que fundamentam
-as bases teórico-computacionais da}}$ 
-$\textcolor{red}{\text{disciplina como um todo, formatadas segundo o padrão normativo
-exigido (ABNT, IEEE, etc.)}}$
-
-criar um gitignore
+O estudo dos métodos numéricos é determinante para viabilizar análises quantitativas em sistemas reais de elevada complexidade, nos quais modelos físicos, equações não lineares ou grandes volumes de dados experimentais inviabilizam abordagens puramente analíticas. Na engenharia e nas ciências aplicadas, esses procedimentos sustentam desde o ajuste de curvas a medições laboratoriais e a integração de processos dinâmicos até a simulação de estruturas, fluidos e fenômenos acoplados. Dominar essa área confere autonomia técnica para auditar resultados computacionais, identificar instabilidades ou perda de precisão e selecionar algoritmos adequados a cada restrição de custo e exatidão.
