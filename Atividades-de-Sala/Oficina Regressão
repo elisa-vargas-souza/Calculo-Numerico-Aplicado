@@ -1,0 +1,188 @@
+program linearizacao
+implicit none  !Obriga a declarar as variáveis
+integer, parameter :: n = 11   !Declara n como uma constante de valor 5 e parameter impede que seu valor seja alterado
+integer i      !Declara i como uma variável inteira
+real*8 x(n), y(n), x_2(n), x_3(n)  !Cria os vetores x e y de tamanho n = 11 de numeros reais
+real*8 z(n), z_2(n), z_3(n)        !Cria o vetor y' = ln(y) da exponencial
+real*8 sx, sz, sxx, sxz, a, b, c, a_2, b_2, c_2, a_3, b_3, c_3, b_4   !Cria as variáveis de somatório e coeficientes
+real*8 xp, yp, xp_2, yp_2, xp_3, yp_3, dx
+
+
+!Leitura do arquivo
+open(10, file='dados.dat', status='old')  !Abre o arquivo dados.dat e associa à unidade lógica 10. Old exige que o arquivo exista
+do i = 1, n  !Laço que percorre i de 1 a n = 11
+    read(10,*) x(i), y(i)  !Lê cada linha do arquivo associado ao 10, armazenando o valor na posição i dos vetores x e y
+    print *, i, x(i), y(i)
+end do
+close(10)  !Fecha o arquivo
+
+
+!----------------------------------------------------------------
+
+!AJUSTE EXPONENCIAL
+
+
+!Calculo do Vetor y' = ln(y)
+do i = 1, n
+    z(i) = log(y(i))  !Em fortran ln() é log()
+    print *, x(i), z(i)
+end do
+
+
+!Implementação dos Mínimos Quadrados
+
+!Inicialização dos somatórios
+sx = 0.0d0  !d0 especifica precisão dupla (mais dígitos)
+sz = 0.0d0
+sxx = 0.0d0
+sxz = 0.0d0
+
+!Loop dos Somatórios
+do i = 1, n
+    sx = sx + x(i)
+    sz = sz + z(i)
+    sxx = sxx + x(i)**2
+    sxz = sxz + x(i)*z(i)
+end do
+
+print *, sx, sz, sxx, sxz
+
+!Regra de Cramer
+c = (sxz*sx - sxx*sz)/(sx**2 - n*sxx)
+b = (sx*sz - sxz*n)/(sx**2 - n*sxx)
+
+!Transformação de volta
+a = exp(c)
+
+print *, 'a =', a
+print *, 'b =', b
+
+
+!Formatação da Solução Final
+print '(A,F10.3,A,F10.3,A)', 'y(x) ~=', a, ' exp(', b, 'x )'
+
+
+!Curva ajustada
+dx = (x(n) - x(1))/100.0d0  !Cria o passo para gerar a curva de 101 pontos
+open(20, file='ajuste.dat', status='replace')  !Abre o arquivo ajuste.dat associado ao número 20
+
+do i = 0, 100
+    xp = x(1) + i*dx
+    yp = a*exp(b*xp)
+    write(20,*) xp, yp  !Escreve no arquivo associado à 20 xp e yp
+end do
+close (20)
+print *, 'Arquivo ajuste.dat criado'
+
+
+!----------------------------------------------------------------
+
+!AJUSTE POR LEI DE POTÊNCIA
+
+
+!Calculo dos Vetores y' = log(y) e x' = log(x)
+do i = 1, n
+    z_2(i) = log10(y(i))  !Em fortran log10() é log()
+    x_2(i) = log10(x(i))
+end do
+
+
+!Implementação dos Mínimos Quadrados
+
+!Inicialização dos somatórios
+sx = 0.0d0  !d0 especifica precisão dupla (mais dígitos)
+sz = 0.0d0
+sxx = 0.0d0
+sxz = 0.0d0
+
+!Loop dos Somatórios
+do i = 2, n
+    sx = sx + x_2(i)
+    sz = sz + z_2(i)
+    sxx = sxx + x_2(i)**2
+    sxz = sxz + x_2(i)*z_2(i)
+end do
+
+
+!Regra de Cramer
+c_2 = (sxz*sx - sxx*sz)/(sx**2 - n*sxx)
+b_2 = (sx*sz - sxz*n)/(sx**2 - n*sxx)
+
+!Transformação de volta
+a_2 = 10.0**c_2
+
+
+!Formatação da Solução Final
+print '(A,F10.3,A,F10.3)', 'y(x) ~=', a_2, ' x **', b_2
+
+
+!Curva ajustada
+
+open(30, file='ajuste_2.dat', status='replace')  !Abre o arquivo ajuste.dat associado ao número 20
+
+do i = 1, 100
+    xp_2 = x(1) + i*dx
+    yp_2 = a_2*xp_2**b_2
+    write(30,*) xp_2, yp_2  !Escreve no arquivo associado à 20 xp e yp
+end do
+close (30)
+
+
+!----------------------------------------------------------------
+
+!AJUSTE POR MODELO DE SATURAÇÃO
+
+
+!Calculo dos Vetores y' = 1/y e x' = 1/x
+do i = 1, n
+    z_3(i) = 1.0d0/y(i)
+    x_3(i) = 1.0d0/x(i)
+end do
+
+
+!Implementação dos Mínimos Quadrados
+
+!Inicialização dos somatórios
+sx = 0.0d0  !d0 especifica precisão dupla (mais dígitos)
+sz = 0.0d0
+sxx = 0.0d0
+sxz = 0.0d0
+
+!Loop dos Somatórios
+do i = 2, n
+    sx = sx + x_3(i)
+    sz = sz + z_3(i)
+    sxx = sxx + x_3(i)**2
+    sxz = sxz + x_3(i)*z_3(i)
+end do
+
+
+!Regra de Cramer
+c_3 = (sxz*sx - sxx*sz)/(sx**2.0 - n*sxx)
+b_3 = (sx*sz - sxz*n)/(sx**2.0 - n*sxx)
+
+!Transformação de volta
+a_3 = 1.0d0/c_3
+b_4 = a_3*b_3
+
+
+!Formatação da Solução Final
+print '(A,F10.3,A,F10.3,A)', 'y(x) ~= (', a_3, '*x ) / (', b_4, '+x )'
+
+
+!Curva ajustada
+
+open(40, file='ajuste_3.dat', status='replace')  !Abre o arquivo ajuste.dat associado ao número 20
+
+do i = 1, 100
+    xp_3 = x(1) + i*dx
+    yp_3 = (a_3*xp_3)/(b_4+xp_3)
+    write(40,*) xp_3, yp_3  !Escreve no arquivo associado à 20 xp e yp
+end do
+close (40)
+
+
+!----------------------------------------------------------------
+
+
+end program
