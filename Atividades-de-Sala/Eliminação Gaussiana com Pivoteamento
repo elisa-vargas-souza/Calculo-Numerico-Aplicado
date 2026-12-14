@@ -13,7 +13,7 @@ def arr(x, dig):                   # arredonda para 'dig' algarismos significati
     return x if dig is None else float(f"{x:.{dig - 1}e}")
  
  
-# ================= Parte 1: sistema 2x2 =================
+# sistema 2x2
 print("PARTE 1 - duas barras")
 print(f"{'cfg':<4}{'det':>13}{'cond_inf':>12}{'dF (perturb. py)':>20}{'dF (perturb. px)':>20}")
 for nome, (th1, th2) in configs.items():
@@ -29,7 +29,7 @@ for nome, (th1, th2) in configs.items():
         dFs.append(max(abs(F1 - 100), abs(F2 + 80)))             # Fref = (100, -80)
     print(f"{nome:<4}{det:>13.4e}{cond:>12.3e}{dFs[0]:>20.4e}{dFs[1]:>20.4e}")
  
-# ================= Partes 2-4: sistema 5x5 =================
+# sistema 5x5
 # casos: (cenario, pivotear, digitos, perturbacao em b: None | indice, rotulo)
 casos = []
 for cen in ("A", "C"):
@@ -70,8 +70,8 @@ for cen, piv, dig, idx, rot in casos:
         print(f"\n--- cenario {cen}, {'pivoteamento parcial' if piv else 'ingenua'} "
               f"(limite_pivo = {limite:.2e}) ---")
  
-    # ---- eliminacao progressiva ----
-    for k in range(n - 1):
+    # eliminacao progressiva
+   for k in range(n - 1):
         p = k
         if piv:
             for i in range(k + 1, n):
@@ -100,7 +100,7 @@ for cen, piv, dig, idx, rot in casos:
         print(f"{cen:<4}{'parcial' if piv else 'ingenua':<9}{rot:<14}  pivo ~ 0: sistema nao resolvido")
         continue
  
-    # ---- substituicao regressiva ----
+    # substituicao regressiva
     x = [0.0] * n
     x[n - 1] = arr(b[n - 1] / A[n - 1][n - 1], dig);       md += 1
     for i in range(n - 2, -1, -1):
@@ -109,7 +109,7 @@ for cen, piv, dig, idx, rot in casos:
             soma = arr(soma - arr(A[i][j] * x[j], dig), dig);   md += 1; sa += 1
         x[i] = arr(soma / A[i][i], dig);                   md += 1
  
-    # ---- erro e residuo (contra A e b originais) ----
+    # erro e residuo
     erro = max(abs(x[i] - Fref[i]) for i in range(n))
     resid = max(abs(sum(A0[i][j] * x[j] for j in range(n)) - b0[i]) for i in range(n))
     obs = f"trocas {trocas or 'nenhuma'}"
